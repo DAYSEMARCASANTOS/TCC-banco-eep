@@ -142,9 +142,8 @@
             <div class="bg-white p-6 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between reveal group">
             <div>
                  <div class="flex items-center justify-between mb-4">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-400 font-bold flex items-center justify-center text-2xl shadow-inner">
-                E
-            </div>
+                 <div class="w-12 h-12 rounded-xl bg-blue-50 text-slate-900 flex items-center justify-center text-2xl shadow-inner">E</div>
+
 
                             <a  href="estudante/login-estudante.php" class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full border border-blue-100">ACESSAR</a>
                         </div>
@@ -176,10 +175,11 @@
                 </div>
 
                 <!-- Card 3: Funcionários -->
-                <div class="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between reveal group">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="w-12 h-12 rounded-xl bg-pink-50 flex items-center justify-center text-2xl shadow-inner">F</div>
+                <div class="bg-white p-6 rounded-2xl border border-purple-100 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between reveal group">
+        <div>
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-slate-900 flex items-center justify-center text-2xl shadow-inner">F</div>
+                            
                             <a href="funcionario/login-funcionario.php" class="bg-purple-50 text-purple-700 text-xs font-bold px-3 py-1 rounded-full border border-purple-100">ACESSAR</a>
                         </div>
                         <h3 class="text-xl font-bold text-slate-800 mb-2">Funcionários</h3>

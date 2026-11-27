@@ -30,7 +30,7 @@
     <h2>Banco EEP</h2>
     <p class="subtitle">O banco do ecossistema escolar</p>
 
-    <a href="../index.php" class="back-link">← Trocar perfil</a>
+    <a href="../login.php" class="back-link">← Trocar perfil</a>
 
     <div class="perfil-box">
         <div class="perfil-icon">F</div>
