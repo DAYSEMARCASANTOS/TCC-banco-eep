@@ -1,26 +1,37 @@
 <?php
-// Exemplo de estrutura para receber os dados do cadastro
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nome  = htmlspecialchars($_POST['nome'] ?? '');
-    $cpf   = preg_replace('/[^0-9]/', '', $_POST['cpf'] ?? '');
-    $cargo = htmlspecialchars($_POST['cargo'] ?? '');
-    $email = filter_var($_POST['email'] ?? '', FILTER_SANITIZE_EMAIL);
-    $senha = $_POST['senha'] ?? '';
-    $confirma_senha = $_POST['confirma_senha'] ?? '';
+    $conn = new mysqli("127.0.0.1", "root", "", "banco-eep");
+    $conn->set_charset("utf8mb4");
 
-    if ($senha !== $confirma_senha) {
-        $erro = "As senhas não coincidem.";
+    if ($conn->connect_error) {
+        $erro = "Erro ao conectar ao banco: " . $conn->connect_error;
     } else {
-        // Criptografa a senha antes de salvar no banco
-        $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
-        
-        // Aqui entra seu INSERT no banco de dados (PDO / MySQLi)
-        // header("Location: funcionario.php?cadastrado=1");
-        // exit;
-        $sucesso = "Cadastro realizado com sucesso!";
+        $nome           = $conn->real_escape_string(trim($_POST['nome'] ?? ''));
+        $cpf            = preg_replace('/[^0-9]/', '', $_POST['cpf'] ?? ''); // Salva só os números do CPF
+        $cargo          = $conn->real_escape_string(trim($_POST['cargo'] ?? ''));
+        $senha          = $_POST['senha'] ?? '';
+        $confirma_senha = $_POST['confirma_senha'] ?? '';
+
+        if ($senha !== $confirma_senha) {
+            $erro = "As senhas não coincidem.";
+        } else {
+            // Criptografa a senha antes de salvar no banco
+            $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
+
+            // Salva nas colunas exatas da sua tabela 'funcionarios' (nome, cpf, senha, cargo)
+            $sql = "INSERT INTO funcionarios (nome, cpf, senha, cargo) VALUES ('$nome', '$cpf', '$senha_hash', '$cargo')";
+
+            if ($conn->query($sql)) {
+                echo "<script>alert('Cadastro realizado com sucesso!'); window.location.href='login-funcionario.php';</script>";
+                exit;
+            } else {
+                $erro = "Erro ao cadastrar no banco: " . $conn->error;
+            }
+        }
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
