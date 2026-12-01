@@ -7,9 +7,30 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
-// Função auxiliar para padronizar CPF e telefone apenas com números
-function limparNumeros($valor) {
+function limparNumeros(string $valor): string {
     return preg_replace('/\D/', '', $valor);
+}
+
+// Função oficial de validação matemática de CPF
+function validarCPF(string $cpf): bool {
+    if (strlen($cpf) !== 11 || preg_match('/(\d)\1{10}/', $cpf)) {
+        return false;
+    }
+    for ($t = 9; $t < 11; $t++) {
+        for ($d = 0, $c = 0; $c < $t; $c++) {
+            $d += $cpf[$c] * (($t + 1) - $c);
+        }
+        $d = ((10 * $d) % 11) % 10;
+        if ($cpf[$c] != $d) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function exibirAlertaEVoltar(string $mensagem): void {
+    echo "<script>alert(" . json_encode($mensagem) . "); history.back();</script>";
+    exit();
 }
 
 $nome            = trim($_POST['nome'] ?? '');
@@ -18,41 +39,43 @@ $telefone        = limparNumeros($_POST['telefone'] ?? '');
 $senha           = $_POST['senha'] ?? '';
 $confirmar_senha = $_POST['confirmar_senha'] ?? '';
 
-$filhos_nomes = $_POST['filho_nome'] ?? [];
-$filhos_cpfs  = $_POST['filho_cpf'] ?? [];
+$filhos_nomes = is_array($_POST['filho_nome'] ?? null) ? $_POST['filho_nome'] : [];
+$filhos_cpfs  = is_array($_POST['filho_cpf'] ?? null) ? $_POST['filho_cpf'] : [];
 
-// 1. Validações rápidas
-if (empty($nome) || strlen($cpf) !== 11 || strlen($telefone) < 10 || strlen($senha) < 6) {
-    echo "<script>alert('Verifique os dados: CPF deve ter 11 dígitos e senha no mínimo 6 caracteres.'); history.back();</script>";
-    exit();
+// 1. Validações básicas e matemáticas
+if (empty($nome) || !validarCPF($cpf) || strlen($telefone) < 10 || strlen($telefone) > 11 || strlen($senha) < 6) {
+    exibirAlertaEVoltar('Verifique os dados: insira um CPF válido, telefone com DDD e senha de no mínimo 6 caracteres.');
 }
 
 if ($senha !== $confirmar_senha) {
-    echo "<script>alert('As senhas não coincidem!'); history.back();</script>";
-    exit();
+    exibirAlertaEVoltar('As senhas não coincidem!');
 }
 
-// 2. Filtra e remove filhos duplicados antes de abrir transação no banco
+// 2. Validação e filtragem dos filhos
 $filhosValidos = [];
 $cpfsVistos = [];
+$totalEntradas = min(count($filhos_nomes), count($filhos_cpfs));
 
-for ($i = 0; $i < count($filhos_nomes); $i++) {
+for ($i = 0; $i < $totalEntradas; $i++) {
     $nomeFilho = trim($filhos_nomes[$i] ?? '');
     $cpfFilho  = limparNumeros($filhos_cpfs[$i] ?? '');
 
-    if (!empty($nomeFilho) && strlen($cpfFilho) === 11 && !in_array($cpfFilho, $cpfsVistos)) {
-        if ($cpfFilho === $cpf) {
-            echo "<script>alert('O CPF do filho não pode ser igual ao do responsável.'); history.back();</script>";
-            exit();
+    if (!empty($nomeFilho) || !empty($cpfFilho)) {
+        if (empty($nomeFilho) || !validarCPF($cpfFilho)) {
+            exibirAlertaEVoltar("Dados inválidos para o filho #" . ($i + 1) . ". Verifique o nome e o CPF.");
         }
-        $cpfsVistos[] = $cpfFilho;
-        $filhosValidos[] = ['nome' => $nomeFilho, 'cpf' => $cpfFilho];
+        if ($cpfFilho === $cpf) {
+            exibirAlertaEVoltar('O CPF do filho não pode ser igual ao do responsável.');
+        }
+        if (!in_array($cpfFilho, $cpfsVistos)) {
+            $cpfsVistos[] = $cpfFilho;
+            $filhosValidos[] = ['nome' => $nomeFilho, 'cpf' => $cpfFilho];
+        }
     }
 }
 
 if (empty($filhosValidos)) {
-    echo "<script>alert('Adicione pelo menos 1 filho com nome e CPF válidos (11 dígitos).'); history.back();</script>";
-    exit();
+    exibirAlertaEVoltar('Adicione pelo menos 1 filho com nome e CPF válidos.');
 }
 
 try {
@@ -65,13 +88,12 @@ try {
         exit();
     }
 
-    // 4. Grava tudo em lote dentro de uma transação
+    // 4. Gravação em transação
     $pdo->beginTransaction();
 
     $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
 
     $stmtResp = $pdo->prepare("INSERT INTO responsaveis (nome_completo, cpf, telefone, senha) VALUES (?, ?, ?, ?)");
-
     $stmtResp->execute([$nome, $cpf, $telefone, $senhaHash]);
     $responsavel_id = $pdo->lastInsertId();
 
@@ -82,23 +104,33 @@ try {
 
     $pdo->commit();
 
-    // Login automático após cadastro
+    // Proteção contra Session Fixation
+    session_regenerate_id(true);
     $_SESSION['responsavel_id']   = $responsavel_id;
     $_SESSION['responsavel_nome'] = $nome;
 
+    $msgSucesso = "Conta criada com " . count($filhosValidos) . " filho(s) vinculado(s)!";
     echo "<script>
-        alert('Conta criada com " . count($filhosValidos) . " filho(s) vinculado(s)!');
+        alert(" . json_encode($msgSucesso) . ");
         window.location.href = '../responsavel/painel-responsavel.php';
     </script>";
     exit();
 
-} catch (Exception $e) {
+} catch (PDOException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    echo "<script>alert('Erro ao salvar cadastro: " . addslashes($e->getMessage()) . "'); history.back();</script>";
-    exit();
+    
+    // Erro 23000 indica violação de chave única (ex: CPF de filho já cadastrado em outro responsável)
+    if ($e->getCode() == 23000) {
+        exibirAlertaEVoltar('Um dos CPFs informados (responsável ou filho) já está cadastrado no sistema.');
+    }
+
+    // Loga o erro real no servidor e mostra mensagem limpa ao usuário
+    error_log("Erro no cadastro de responsável: " . $e->getMessage());
+    exibirAlertaEVoltar('Ocorreu um erro interno ao salvar seu cadastro. Tente novamente mais tarde.');
 }
+
 
 
 
