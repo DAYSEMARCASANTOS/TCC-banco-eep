@@ -1,8 +1,8 @@
 <?php
-$host = 'localhost';
-$db   = 'banco-eep';
-$user = 'root';
-$pass = ''; // No XAMPP a senha padrão do root é vazia
+$host = '://infinityfree.com';
+$db   = 'if0_43575184_bancoeep';
+$user = 'if0_43575184';
+$pass = 'COLE_AQUI_SUA_SENHA_MYSQL'; // Clique no ícone de copiar/olho em MYSQL PASSWORD no painel
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass, [
@@ -14,3 +14,4 @@ try {
     die("Erro na conexão com o banco de dados: " . $e->getMessage());
 }
 ?>
+

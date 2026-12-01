@@ -1,8 +1,8 @@
 <?php
-$host = "localhost";
-$usuario = "root";
-$senha = "";
-$banco = "banco-eep"; // Nome exato do seu banco no phpMyAdmin
+$host = "://infinityfree.com";
+$usuario = "if0_43575184";
+$senha = "COLE_AQUI_SUA_SENHA_MYSQL";
+$banco = "if0_43575184_bancoeep";
 
 $conn = new mysqli($host, $usuario, $senha, $banco);
 
@@ -12,3 +12,4 @@ if ($conn->connect_error) {
 
 $conn->set_charset("utf8mb4");
 ?>
+

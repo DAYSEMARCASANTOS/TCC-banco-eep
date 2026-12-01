@@ -1,33 +1,37 @@
 <?php
 session_start();
+require_once '../config/conexao-funcionario.php';
 
-// Conexão com o banco exato do seu phpMyAdmin ('banco-eep')
-$conn = new mysqli("localhost", "root", "", "banco-eep");
-$conn->set_charset("utf8mb4");
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Limpa pontos e traços do CPF caso o usuário digite formatado
+    $cpf = preg_replace('/[^0-9]/', '', $_POST['cpf'] ?? $_POST['usuario'] ?? $_POST['login'] ?? '');
+    $senha = $_POST['senha'] ?? '';
 
-if ($conn->connect_error) {
-    die("Erro na conexão: " . $conn->connect_error);
-}
-
-$cpf = $conn->real_escape_string($_POST['cpf'] ?? '');
-$senha = $_POST['senha'] ?? '';
-
-$sql = $conn->query("SELECT id, nome, senha, cargo FROM funcionarios WHERE cpf = '$cpf'");
-
-if ($sql && $sql->num_rows > 0) {
-    $func = $sql->fetch_assoc();
-
-    if (password_verify($senha, $func['senha']) || $senha === $func['senha']) {
-        $_SESSION['funcionario_id'] = $func['id'];
-        $_SESSION['funcionario_nome'] = $func['nome'];
-        $_SESSION['funcionario_cargo'] = $func['cargo'];
-
-        header("Location: painel_funcionario.php");
+    if (empty($cpf) || empty($senha)) {
+        header("Location: login-funcionario.php?erro=campos_vazios");
         exit;
-    } else {
-        echo "<script>alert('Senha incorreta!'); history.back();</script>";
     }
+
+    // Busca pelo CPF (tanto limpo quanto formatado)
+    $stmt = $pdo->prepare("SELECT * FROM funcionarios WHERE REPLACE(REPLACE(cpf, '.', ''), '-', '') = ? LIMIT 1");
+    $stmt->execute([$cpf]);
+    $func = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($func) {
+        if (password_verify($senha, $func['senha']) || $senha === $func['senha']) {
+            $_SESSION['funcionario_id'] = $func['id'];
+            $_SESSION['funcionario_nome'] = $func['nome'];
+            $_SESSION['funcionario_cargo'] = $func['cargo'] ?? 'geral';
+
+            header("Location: painel-funcionario.php");
+            exit;
+        }
+    }
+
+    header("Location: login-funcionario.php?erro=invalido");
+    exit;
 } else {
-    echo "<script>alert('CPF não encontrado!'); history.back();</script>";
+    header("Location: login-funcionario.php");
+    exit;
 }
-?>
+

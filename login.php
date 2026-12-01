@@ -79,7 +79,7 @@
             </a>
 
             <!-- Vendedor / Cantina -->
-            <a href="login-vendedor.php" class="block bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-orange-400 transition-all duration-300 group">
+            <a href="vendedor/login-vendedor.php" class="block bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-orange-400 transition-all duration-300 group">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-4">
                         <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-700 font-bold flex items-center justify-center text-xl shadow-inner">V</div>
@@ -93,7 +93,7 @@
             </a>
 
             <!-- Escola / Gestão -->
-            <a href="login-escola.php" class="block bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition-all duration-300 group">
+            <a href="gestor/login-gestor.php" class="block bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition-all duration-300 group">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-4">
                         <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-xl shadow-inner">G</div>

@@ -191,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         input:focus {
-            border-color:rgb(87, 21, 128);
+            border-color:rgb(88, 25, 150);
             background-color: #ffffff;
             box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
         }
@@ -224,7 +224,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-top: 24px;
             font-size: 14px;
             font-weight: 600;
-            color:rgb(85, 21, 128);
+            color:hsl(267, 62.30%, 34.30%);
             text-decoration: none;
         }
 
@@ -249,7 +249,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .alert-sucesso {
             background-color: #dcfce7;
-            color:rgb(78, 21, 128);
+            color:rgb(139, 37, 165);
             border: 1px solid #bbf7d0;
         }
 
